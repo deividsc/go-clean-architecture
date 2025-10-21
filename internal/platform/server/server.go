@@ -2,6 +2,8 @@ package server
 
 import (
 	"fmt"
+	mooc "golang-clean/internal"
+	"golang-clean/internal/platform/server/handler/courses"
 	"golang-clean/internal/platform/server/handler/health"
 	"log"
 
@@ -9,14 +11,16 @@ import (
 )
 
 type Server struct {
-	httpAddr string
-	engine   *gin.Engine
+	httpAddr         string
+	engine           *gin.Engine
+	courseRepository mooc.CourseRepository
 }
 
-func New(host string, port int) Server {
+func New(host string, port int, courseRepository mooc.CourseRepository) Server {
 	srv := Server{
-		httpAddr: fmt.Sprintf("%s:%d", host, port),
-		engine:   gin.New(),
+		httpAddr:         fmt.Sprintf("%s:%d", host, port),
+		engine:           gin.New(),
+		courseRepository: courseRepository,
 	}
 
 	srv.registerRoutes()
@@ -31,4 +35,5 @@ func (s *Server) Run() error {
 
 func (s *Server) registerRoutes() {
 	s.engine.GET("/health", health.Check)
+	s.engine.POST("/courses", courses.CreateHandler(s.courseRepository))
 }
